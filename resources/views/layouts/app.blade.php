@@ -13,12 +13,12 @@
     $outlet = $user->outlet;
 
     $menus = [
-        ['Dashboard',          'layout-dashboard', 'owner.dashboard',   'owner.dashboard'],
-        ['Manajemen Menu',     'utensils',         'owner.menus.index', 'owner.menus.*'],
-        ['Bahan Baku',         'wheat',            null, null],
+        ['Dashboard',          'layout-dashboard', 'owner.dashboard',          'owner.dashboard'],
+        ['Manajemen Menu',     'utensils',         'owner.menus.index',        'owner.menus.*'],
+        ['Bahan Baku',         'wheat',            'owner.ingredients.index',  'owner.ingredients.*'],
         ['Pembelian Stok',     'shopping-bag',     null, null],
         ['Stok Opname',        'clipboard-check',  null, null],
-        ['Laporan Penjualan',  'trending-up',      null, null],
+        ['Laporan Penjualan',  'trending-up',      'owner.sales-reports.index','owner.sales-reports.*'],
         ['Riwayat Transaksi',  'file-text',        null, null],
         ['Notifikasi',         'bell',             null, null],
         ['Manajemen Kasir',    'users',            null, null],
