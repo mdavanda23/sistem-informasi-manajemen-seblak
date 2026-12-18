@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Ingredient extends Model
 {
@@ -20,14 +22,29 @@ class Ingredient extends Model
         return $this->belongsTo(Outlet::class);
     }
 
-    public function stockMovements()
+    public function scopeForOutlet(Builder $query, int $outletId): Builder
+    {
+        return $query->where('outlet_id', $outletId);
+    }
+
+    public function stockMovements(): HasMany
     {
         return $this->hasMany(IngredientStockMovement::class);
     }
 
-    public function menuIngredients()
+    public function movements(): HasMany
+    {
+        return $this->stockMovements();
+    }
+
+    public function menuIngredients(): HasMany
     {
         return $this->hasMany(MenuIngredient::class);
+    }
+
+    public function purchaseItems(): HasMany
+    {
+        return $this->hasMany(PurchaseItem::class);
     }
 
     public function getStockStatusKeyAttribute(): string

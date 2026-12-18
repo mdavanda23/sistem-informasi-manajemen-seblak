@@ -8,20 +8,21 @@
     <style>[x-cloak]{display:none !important}</style>
 </head>
 <body class="bg-[#F7F7F8] font-sans text-slate-800 antialiased">
+
 @php
     $user   = auth()->user();
     $outlet = $user->outlet;
 
     $menus = [
-        ['Dashboard',          'layout-dashboard', 'owner.dashboard',          'owner.dashboard'],
-        ['Manajemen Menu',     'utensils',         'owner.menus.index',        'owner.menus.*'],
-        ['Bahan Baku',         'wheat',            'owner.ingredients.index',  'owner.ingredients.*'],
-        ['Pembelian Stok',     'shopping-bag',     null, null],
-        ['Stok Opname',        'clipboard-check',  null, null],
-        ['Laporan Penjualan',  'trending-up',      'owner.sales-reports.index','owner.sales-reports.*'],
-        ['Riwayat Transaksi',  'file-text',        null, null],
-        ['Notifikasi',         'bell',             null, null],
-        ['Manajemen Kasir',    'users',            null, null],
+        ['Dashboard',          'layout-dashboard', 'owner.dashboard',              'owner.dashboard'],
+        ['Manajemen Menu',     'utensils',         'owner.menus.index',             'owner.menus.*'],
+        ['Bahan Baku',         'wheat',            'owner.ingredients.index',       'owner.ingredients.*'],
+        ['Pembelian Stok',     'shopping-bag',     'owner.pembelian_stok.index',    'owner.pembelian_stok.*'],
+        ['Stok Opname',        'clipboard-check',  'owner.stok_opname.index',       'owner.stok_opname.*'],
+        ['Laporan Penjualan',  'trending-up',      'owner.sales-reports.index',     'owner.sales-reports.*'],
+        ['Riwayat Transaksi',  'file-text',        null,                            null],
+        ['Notifikasi',         'bell',             null,                            null],
+        ['Manajemen Kasir',    'users',            null,                            null],
     ];
 @endphp
 
