@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Kasir\DashboardController as KasirDashboardController;
 use App\Http\Controllers\Owner\CashierController;
 use App\Http\Controllers\Owner\DashboardController;
 use App\Http\Controllers\Owner\IngredientController;
@@ -106,7 +107,15 @@ Route::middleware('auth')->group(function () {
         ->prefix('kasir')
         ->name('kasir.')
         ->group(function () {
-            Route::get('/dashboard', fn () => view('kasir.dashboard'))
+            Route::get('/dashboard', [KasirDashboardController::class, 'index'])
                 ->name('dashboard');
+
+            Route::prefix('transactions')
+                ->name('transactions.')
+                ->controller(TransactionController::class)
+                ->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::get('/{transaction}', 'show')->name('show');
+                });
         });
 });

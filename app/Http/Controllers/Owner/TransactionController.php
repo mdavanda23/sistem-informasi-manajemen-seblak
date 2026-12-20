@@ -14,17 +14,18 @@ class TransactionController extends Controller
 {
     public function index(Request $request): View
     {
-        $owner     = $request->user();
-        $outletId  = $owner->outlet_id;
+        $user      = $request->user();
+        $isKasir   = $user->role === 'kasir';
+        $outletId  = $user->outlet_id;
         $search    = trim((string) $request->query('search', ''));
         $status    = $request->query('status', 'all');
-        $cashierId = (string) $request->query('cashier_id', '');
+        $cashierId = $isKasir ? (string) $user->id : (string) $request->query('cashier_id', '');
         $method    = (string) $request->query('method', '');
         $dateFrom  = (string) $request->query('date_from', now()->toDateString());
         $dateTo    = (string) $request->query('date_to', now()->toDateString());
 
-        $cashiers = collect();
-        $methods  = collect();
+        $cashiers     = collect();
+        $methods      = collect();
         $transactions = collect();
 
         $summary = [
@@ -43,12 +44,14 @@ class TransactionController extends Controller
                 ->select('id', 'name')
                 ->where('role', 'kasir')
                 ->when($outletId && Schema::hasColumn('users', 'outlet_id'), fn ($q) => $q->where('outlet_id', $outletId))
+                ->when($isKasir, fn ($q) => $q->where('id', $user->id))
                 ->orderBy('name')
                 ->get();
 
             if (Schema::hasColumn('transactions', 'payment_method')) {
                 $methods = DB::table('transactions')
                     ->when($outletId && Schema::hasColumn('transactions', 'outlet_id'), fn ($q) => $q->where('outlet_id', $outletId))
+                    ->when($isKasir && Schema::hasColumn('transactions', $cashierCol), fn ($q) => $q->where($cashierCol, $user->id))
                     ->whereNotNull('payment_method')
                     ->where('payment_method', '!=', '')
                     ->distinct()
@@ -70,7 +73,7 @@ class TransactionController extends Controller
             $summary['total_count'] = (int) (clone $baseFiltered)->count();
 
             if (Schema::hasColumn('transactions', 'status')) {
-                $paidQuery = (clone $baseFiltered)->whereIn('t.status', ['paid', 'completed', 'settled', 'lunas']);
+                $paidQuery   = (clone $baseFiltered)->whereIn('t.status', ['paid', 'completed', 'settled', 'lunas']);
                 $cancelQuery = (clone $baseFiltered)->whereIn('t.status', ['cancelled', 'canceled', 'void', 'dibatalkan']);
 
                 $summary['paid_count']      = (int) (clone $paidQuery)->count();
@@ -92,6 +95,7 @@ class TransactionController extends Controller
         }
 
         $periodLabel = $this->formatPeriodLabel($dateFrom, $dateTo);
+        $routePrefix = $isKasir ? 'kasir.transactions.' : 'owner.transactions.';
 
         return view('owner.transactions.index', compact(
             'transactions',
@@ -104,17 +108,20 @@ class TransactionController extends Controller
             'method',
             'dateFrom',
             'dateTo',
-            'periodLabel'
+            'periodLabel',
+            'routePrefix',
+            'isKasir'
         ));
     }
 
     public function export(Request $request): StreamedResponse
     {
-        $owner     = $request->user();
-        $outletId  = $owner->outlet_id;
+        $user      = $request->user();
+        $isKasir   = $user->role === 'kasir';
+        $outletId  = $user->outlet_id;
         $search    = trim((string) $request->query('search', ''));
         $status    = $request->query('status', 'all');
-        $cashierId = (string) $request->query('cashier_id', '');
+        $cashierId = $isKasir ? (string) $user->id : (string) $request->query('cashier_id', '');
         $method    = (string) $request->query('method', '');
         $dateFrom  = (string) $request->query('date_from', now()->toDateString());
         $dateTo    = (string) $request->query('date_to', now()->toDateString());
@@ -160,8 +167,9 @@ class TransactionController extends Controller
 
     public function show(Request $request, int $transactionId): View
     {
-        $owner    = $request->user();
-        $outletId = $owner->outlet_id;
+        $user     = $request->user();
+        $isKasir  = $user->role === 'kasir';
+        $outletId = $user->outlet_id;
 
         abort_unless(Schema::hasTable('transactions'), 404);
 
@@ -182,21 +190,28 @@ class TransactionController extends Controller
             $txQuery->where('t.outlet_id', $outletId);
         }
 
+        if ($isKasir && Schema::hasColumn('transactions', $cashierCol)) {
+            $txQuery->where("t.{$cashierCol}", $user->id);
+        }
+
         $transaction = $txQuery->first();
         abort_unless($transaction, 404);
 
         $items      = $this->getItems($transaction->id);
         $activities = $this->buildActivities($transaction, $items);
 
-        $totalMenus = $items->count();
-        $totalQty   = (int) $items->sum('qty');
+        $totalMenus  = $items->count();
+        $totalQty    = (int) $items->sum('qty');
+        $routePrefix = $isKasir ? 'kasir.transactions.' : 'owner.transactions.';
 
         return view('owner.transactions.show', compact(
             'transaction',
             'items',
             'activities',
             'totalMenus',
-            'totalQty'
+            'totalQty',
+            'routePrefix',
+            'isKasir'
         ));
     }
 
@@ -306,7 +321,7 @@ class TransactionController extends Controller
             return collect();
         }
 
-        $txFk = Schema::hasColumn($table, 'transaction_id') ? 'transaction_id' : 'order_id';
+        $txFk         = Schema::hasColumn($table, 'transaction_id') ? 'transaction_id' : 'order_id';
         $hasMenuTable = Schema::hasTable('menus');
 
         $query = DB::table($table . ' as ti')

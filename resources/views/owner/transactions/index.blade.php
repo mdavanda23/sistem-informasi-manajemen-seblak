@@ -1,10 +1,19 @@
-@extends('layouts.app')
+@php
+    $user         = auth()->user();
+    $isKasirView  = ($isKasir ?? false) || $user?->role === 'kasir';
+    $layoutName   = $isKasirView ? 'layouts.kasir' : 'layouts.app';
+    $routePrefix  = $routePrefix ?? ($isKasirView ? 'kasir.transactions.' : 'owner.transactions.');
+    $exportRoute  = $routePrefix . 'export';
+    $canExport    = \Illuminate\Support\Facades\Route::has($exportRoute);
+@endphp
+
+@extends($layoutName)
 
 @section('title', 'Riwayat Transaksi')
 
 @section('content')
 @php
-    $outlet = auth()->user()->outlet;
+    $outlet = $user->outlet;
     $outletBranch = $outlet?->branch ?? $outlet?->name ?? 'Outlet';
     $exportParams = array_filter([
         'search'     => $search,
@@ -24,11 +33,13 @@
             <p class="mt-1 text-sm text-slate-500">Telusuri setiap pesanan dan status pembayaran pelanggan.</p>
         </div>
 
-        <a href="{{ route('owner.transactions.export', $exportParams) }}"
-           class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">
-            <i data-lucide="download" class="h-4 w-4"></i>
-            Ekspor transaksi
-        </a>
+        @if ($canExport)
+            <a href="{{ route($exportRoute, $exportParams) }}"
+               class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">
+                <i data-lucide="download" class="h-4 w-4"></i>
+                Ekspor transaksi
+            </a>
+        @endif
     </div>
 
     {{-- 3 KARTU RINGKASAN --}}
@@ -73,7 +84,7 @@
             </span>
         </div>
 
-        <form method="GET" action="{{ route('owner.transactions.index') }}" class="space-y-4">
+        <form method="GET" action="{{ route($routePrefix . 'index') }}" class="space-y-4">
             <input type="hidden" name="status" value="{{ $status }}">
 
             <div class="grid gap-3 md:grid-cols-12">
@@ -91,9 +102,11 @@
                 </div>
 
                 <div class="md:col-span-2">
-                    <select name="cashier_id" onchange="this.form.submit()"
-                            class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-700 focus:border-brand-700 focus:outline-none">
-                        <option value="">Semua kasir</option>
+                    <select name="cashier_id" onchange="this.form.submit()" @disabled($isKasirView)
+                            class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-700 focus:border-brand-700 focus:outline-none disabled:bg-slate-50">
+                        @if (! $isKasirView)
+                            <option value="">Semua kasir</option>
+                        @endif
                         @foreach ($cashiers as $c)
                             <option value="{{ $c->id }}" @selected($cashierId === (string) $c->id)>{{ $c->name }}</option>
                         @endforeach
@@ -171,7 +184,7 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3.5 text-right">
-                                <a href="{{ route('owner.transactions.show', $tx->id) }}"
+                                <a href="{{ route($routePrefix . 'show', $tx->id) }}"
                                    class="font-semibold text-brand-700 hover:underline">Lihat detail</a>
                             </td>
                         </tr>
