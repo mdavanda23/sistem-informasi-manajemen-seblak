@@ -20,9 +20,9 @@
         ['Pembelian Stok',     'shopping-bag',     'owner.pembelian_stok.index',    'owner.pembelian_stok.*'],
         ['Stok Opname',        'clipboard-check',  'owner.stok_opname.index',       'owner.stok_opname.*'],
         ['Laporan Penjualan',  'trending-up',      'owner.sales-reports.index',     'owner.sales-reports.*'],
-        ['Riwayat Transaksi',  'file-text',        null,                            null],
+        ['Riwayat Transaksi',  'file-text',        'owner.transactions.index',      'owner.transactions.*'],
         ['Notifikasi',         'bell',             null,                            null],
-        ['Manajemen Kasir',    'users',            null,                            null],
+        ['Manajemen Kasir',    'users',            'owner.cashiers.index',          'owner.cashiers.*'],
     ];
 @endphp
 

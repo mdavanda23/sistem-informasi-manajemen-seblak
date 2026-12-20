@@ -11,7 +11,7 @@ class User extends Authenticatable
     use Notifiable;
 
     protected $fillable = [
-        'outlet_id', 'name', 'email', 'role', 'password', 'is_active',
+        'outlet_id', 'name', 'email', 'role', 'shift_label', 'password', 'is_active', 'last_login_at',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -19,8 +19,9 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'password'  => 'hashed',
-            'is_active' => 'boolean',
+            'password'      => 'hashed',
+            'is_active'     => 'boolean',
+            'last_login_at' => 'datetime',
         ];
     }
 
@@ -39,5 +40,10 @@ class User extends Authenticatable
         return Str::of($this->name)->explode(' ')
             ->map(fn ($w) => Str::upper(Str::substr($w, 0, 1)))
             ->take(2)->implode('');
+    }
+
+    public function getCashierCodeAttribute(): string
+    {
+        return 'KSR-' . str_pad((string) $this->id, 3, '0', STR_PAD_LEFT);
     }
 }

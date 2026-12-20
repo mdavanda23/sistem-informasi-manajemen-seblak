@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Owner\CashierController;
 use App\Http\Controllers\Owner\DashboardController;
 use App\Http\Controllers\Owner\IngredientController;
 use App\Http\Controllers\Owner\MenuController;
 use App\Http\Controllers\Owner\PembelianController;
 use App\Http\Controllers\Owner\SalesReportController;
 use App\Http\Controllers\Owner\StokOpnameController;
+use App\Http\Controllers\Owner\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -74,6 +76,29 @@ Route::middleware('auth')->group(function () {
                 ->name('sales-reports.export');
             Route::get('/sales-reports', [SalesReportController::class, 'index'])
                 ->name('sales-reports.index');
+
+            // RIWAYAT TRANSAKSI
+            Route::prefix('transactions')
+                ->name('transactions.')
+                ->controller(TransactionController::class)
+                ->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::get('/export', 'export')->name('export');
+                    Route::get('/{transaction}', 'show')->name('show');
+                });
+
+            // MANAJEMEN KASIR
+            Route::prefix('cashiers')
+                ->name('cashiers.')
+                ->controller(CashierController::class)
+                ->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::post('/', 'store')->name('store');
+                    Route::put('/{cashier}', 'update')->name('update');
+                    Route::patch('/{cashier}/password', 'resetPassword')->name('password');
+                    Route::patch('/{cashier}/toggle-status', 'toggleStatus')->name('toggle-status');
+                    Route::delete('/{cashier}', 'destroy')->name('destroy');
+                });
         });
 
     // KASIR
